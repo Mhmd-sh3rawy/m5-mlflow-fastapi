@@ -222,7 +222,18 @@ class JobManager:
         p.parent.mkdir(parents=True, exist_ok=True)
         tmp = p.with_suffix(".tmp")
         tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-        tmp.replace(p)
+        # On Windows a concurrent reader can briefly hold status.json open, making
+        # os.replace fail with WinError 5. Retry instead of failing the forecast job.
+        last_exc: PermissionError | None = None
+        for _ in range(50):
+            try:
+                tmp.replace(p)
+                return
+            except PermissionError as exc:
+                last_exc = exc
+                time.sleep(0.01)
+        assert last_exc is not None
+        raise last_exc
 
     def read_status(self, job_id: str) -> dict[str, Any] | None:
         p = self._status_path(job_id)
