@@ -7,8 +7,8 @@ M5 revenue forecast service: ensemble of fine-tuned Chronos-2, MLflow-ready, web
 The service is complete and verified end-to-end on this machine. The repo is now **pushed to
 GitHub and small enough to push**: model weights are excluded from Git, a 228 MiB fp16
 `models_slim/` is shipped separately, and history was rewritten because the first (failed) commit
-contained a 456 MB checkpoint. Remote `main` is pushed (latest code commit `e692e38`; final doc
-commit follows); a fresh clone takes **1.4 s / 0.424 MB** and passes **17 tests + 1 skip**. See
+contained a 456 MB checkpoint. Remote `main` is pushed (latest code commit `e692e38`, followed by
+docs commits); a fresh clone takes **1.4 s / 0.431 MB** and passes **17 tests + 1 skip**. See
 `MODELS.md` for restore steps and `SIZE_REPORT.md` for measurements.
 
 Runtime (unchanged): `.venv` Python 3.12.10, `torch==2.6.0+cu118` (CUDA available),
@@ -42,7 +42,7 @@ Runtime (unchanged): `.venv` Python 3.12.10, `torch==2.6.0+cu118` (CUDA availabl
 - [x] 10 `models_manifest.json` (size + SHA-256), `scripts/make_slim_models.py`, fp16 slim build verified by load
 - [x] 11 `scripts/restore_models.py --verify` (full SHA-256) and fast size check at API startup
 - [x] 12 `MODELS.md` restore procedure; `SIZE_REPORT.md` before/after
-- [x] 13 Git history rewritten (backup at `..\m5-service-git-backup`) and `git push -u origin main` succeeded (`main` = `e692e38`)
+- [x] 13 Git history rewritten (backup at `..\m5-service-git-backup`) and `git push -u origin main` succeeded (`main` at `e692e38`, then docs commits)
 - [x] 14 Fresh clone (1.4 s) + `pytest` (17 passed, 1 skip)
 
 ## Decisions made (and why)
