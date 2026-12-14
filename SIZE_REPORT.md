@@ -112,4 +112,64 @@ Tracked files before: **95 files, 563.9 MB total**. Largest tracked:
 | **C. Not needed** | other 9 `ft/<run>/` folders (incl. `checkpoint-*`, optimizer state), `__pycache__`, `.pytest_cache`, `.venv`, logs | ignored; user may delete later (this task does not delete anything) |
 | **D. Small and important — in Git** | code (`m5svc/`, `scripts/`, `tests/`, `web/`), `ensemble.json`, `config/ensemble.json`, `selection_report.md`, `test_metrics.json`, `models_manifest.json`, docs | tracked |
 
-## AFTER — filled in below
+## AFTER — measured 2026-12-14
+
+Commands:
+
+```powershell
+git count-objects -vH
+git ls-files | Measure-Object
+git ls-files | ForEach-Object { (Get-Item $_).Length } | Measure-Object -Sum
+git clone https://github.com/Mhmd-sh3rawy/m5-mlflow-fastapi.git <temp>
+```
+
+### Git state
+
+| Metric | Value |
+|---|---|
+| Commits | `cde660e` (initial slim commit), `e692e38` (Windows status-write retry) |
+| Tracked files | **43** |
+| Tracked bytes | **299,342 B (0.285 MB)** |
+| Git object store | `count: 54`, `size: 124.85 KiB`, `size-pack: 0` (unpacked) |
+| `.git` directory on disk | **160,421 B (0.153 MB)** |
+| Largest tracked file | `m5svc/api.py`, 0.027 MB |
+| Fresh clone | **1.4 s**, 71 files incl. `.git`, **0.424 MB** |
+| Clone tests | **17 passed, 1 skipped** in 58.6 s |
+| Ignored paths in history | none (`models_slim`, `mlruns`, `*.npz`, `.venv`, `mlflow.db`, `finetuned-ckpt` absent) |
+| Pushed refs | `main` (initial `cde660e`, Windows retry fix `e692e38`, then docs) |
+
+### Savings table
+
+| | Before | After | Saved |
+|---|---|---|---|
+| Project folder on disk | 6.66 GB | **6.36 GB** (originals kept; Git copy removed) | −0.30 GB (−4.5 %) |
+| Git payload that must be pushed (`size-pack` / loose) | 561,124,475 B (535.13 MiB) | **127,846 B (124.85 KiB)** | **−99.98 %** |
+| Everything that must be uploaded to run the service (Git + `models_slim/`) | 561,124,475 B (535.13 MiB) | **239,104,004 B (228.03 MiB)** | **−57.39 %** |
+| – code only (Git) | 563.9 MB tracked (weights + test cache included) | **0.285 MB tracked** | −99.95 % (vs 563.9 MB) |
+| – weights only (`models_slim/`) | 477,930,472 B (455.79 MiB, fp32) | **238,976,158 B (227.90 MiB, fp16)** | **−50.00 %** |
+
+The 6.36 GB project size is dominated by `.venv/` (5.6 GB), which is ignored and never uploaded.
+`..\m5-service-git-backup\` keeps the old 535 MB `.git` as a safety copy and can be deleted by the
+user after confirming the push.
+
+### Upload-time estimate at 0.5 Mbps (≈60 KB/s, `seconds = bytes / 62500`)
+
+| Payload | Bytes | Time |
+|---|---:|---:|
+| Old Git payload (weights inside Git) | 561,124,475 | 8,978 s = **2.49 h** |
+| New Git payload (code + history) | 127,846 | 2 s |
+| Weights only, fp32 (456 MB) | 477,930,472 | 7,647 s = **2.12 h** |
+| Weights only, fp16 (228 MB) | 238,976,158 | 3,824 s = **1.06 h** |
+| **Total after (Git + fp16 weights)** | 239,104,004 | 3,826 s = **1.06 h** |
+
+### Formats used
+
+| Member | Original | Shipped | Why |
+|---|---|---|---|
+| `full_lr5e-6_s1000` | fp32 safetensors, 455.79 MiB | **fp16 safetensors**, 227.90 MiB + fp32 `config.json` | 500-series validation WRMSSE 0.7488304 → 0.7488115 (**−0.0025 %**, limit 0.1 %); halves the slow-line transfer; service still loads `torch_dtype=float32` |
+
+`config/ensemble.json` and `ensemble.json` keep the member path
+`ft/full_lr5e-6_s1000/finetuned-ckpt`; `models_slim/` mirrors it. `models_manifest.json` records
+size + SHA-256 for every shipped file. Both original fp32 checkpoint and all other training folders
+were left untouched.
+
