@@ -1,0 +1,13 @@
+{
+  "window": "test (d_1914..d_1941)",
+  "best_single_name": "full_lr5e-6_s1000",
+  "ensemble_test_wrmsse": 0.695314,
+  "ensemble_test_wspl": 0.402374,
+  "ensemble_test_bias_pct": -5.696,
+  "best_single_test_wrmsse": 0.695314,
+  "best_single_test_wspl": 0.402374,
+  "best_single_test_bias_pct": -5.696,
+  "zeroshot_test_wrmsse": 0.737753,
+  "zeroshot_test_wspl": 0.420628,
+  "zeroshot_test_bias_pct": -2.231
+}

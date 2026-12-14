@@ -1,0 +1,24 @@
+# Keep the build context small: the image only needs m5svc/, web/, scripts/,
+# requirements.txt, ensemble.json, config/, selection_report.md and test_metrics.json.
+.venv/
+models_slim/
+models_slim_fp16/
+models/
+ft/
+mlruns/
+mlartifacts/
+data/
+tests/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+.gitignore
+AGENTS.md
+README.md
+MODELS.md
+SIZE_REPORT.md
+status.md
+Dockerfile
+docker-compose.yml
+*.log

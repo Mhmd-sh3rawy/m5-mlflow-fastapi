@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-14T12:49:01.662718+00:00",
+  "layout": "File paths are relative to MODELS_ROOT (default: ./models_slim).",
+  "dtype": "float16",
+  "members": [
+    {
+      "name": "full_lr5e-6_s1000",
+      "ctx": 512,
+      "path": "ft/full_lr5e-6_s1000/finetuned-ckpt",
+      "kind": "full",
+      "dtype": "float16",
+      "size": 238976158
+    }
+  ],
+  "files": [
+    {
+      "path": "ft/full_lr5e-6_s1000/finetuned-ckpt/config.json",
+      "size": 1118,
+      "sha256": "82b7ab5112ca4172289b5b104c872dbc4afd222249c2441b84528153ba6af677",
+      "member": "full_lr5e-6_s1000",
+      "dtype": "float32"
+    },
+    {
+      "path": "ft/full_lr5e-6_s1000/finetuned-ckpt/model.safetensors",
+      "size": 238975040,
+      "sha256": "bd233275ab2c0062fc0e39bc3e0b6b3d5f51ce0ec2107c0ce18337bd16f2322c",
+      "member": "full_lr5e-6_s1000",
+      "dtype": "float16"
+    }
+  ]
+}

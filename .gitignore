@@ -1,0 +1,29 @@
+# Model weights and training artifacts (shipped separately; see MODELS.md)
+models/
+models_slim/
+models_slim_fp16/
+ft/
+**/finetuned-ckpt/
+**/checkpoint-*/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.parquet
+
+# Data and runtime outputs
+data/
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Python / environments / caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.log

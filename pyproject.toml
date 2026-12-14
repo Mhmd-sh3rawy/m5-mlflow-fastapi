@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "m5-service"
+version = "1.0.0"
+description = "M5 Revenue Forecast Service powered by a Chronos-2 fine-tuned ensemble"
+requires-python = ">=3.11"
+dependencies = [
+    "chronos-forecasting>=2.0",
+    "peft",
+    "torch",
+    "transformers",
+    "mlflow",
+    "fastapi",
+    "uvicorn",
+    "pandas",
+    "numpy",
+    "scipy",
+    "pyarrow",
+    "python-multipart",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

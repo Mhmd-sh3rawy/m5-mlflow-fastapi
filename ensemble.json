@@ -1,0 +1,56 @@
+{
+  "members": [
+    {
+      "name": "full_lr5e-6_s1000",
+      "ctx": 512,
+      "path": "ft/full_lr5e-6_s1000/finetuned-ckpt"
+    }
+  ],
+  "weights": "equal",
+  "quantile_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    0.99
+  ],
+  "val_wrmsse": 0.59611,
+  "val_wspl": 0.401529,
+  "zeroshot_val_wrmsse": 0.747138,
+  "zeroshot_val_wspl": 0.42082,
+  "best_single_name": "full_lr5e-6_s1000",
+  "best_single_val_wrmsse": 0.59611,
+  "best_single_val_wspl": 0.401529,
+  "selection_thresholds": {
+    "min_wrmsse_improvement_rel": 0.0025,
+    "max_wspl_degradation_rel": 0.0025,
+    "max_k": 5,
+    "max_abs_bias_pct": 5.0
+  },
+  "selection_path": [
+    {
+      "k": 1,
+      "added": "full_lr5e-6_s1000",
+      "wrmsse": 0.59611,
+      "wspl": 0.401529,
+      "rel_wrmsse_change_pct": 0.0,
+      "rel_wspl_change_pct": 0.0
+    }
+  ]
+}

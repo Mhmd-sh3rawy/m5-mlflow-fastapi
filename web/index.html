@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M5 Revenue Forecast Service — Chronos-2 Ensemble</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>M5 Revenue Forecast Service</h1>
+        <p class="subtitle">28-day coherent revenue forecasting powered by a fine-tuned Chronos-2 ensemble</p>
+      </div>
+      <div id="device-badge" class="badge badge-neutral">Checking runtime...</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="cpu-warning" class="banner banner-warn hidden">
+      Running on CPU (no CUDA GPU detected). Full 30,490-series inference can take a long time on CPU; use <strong>Use sample data</strong> (200 series) for fast interactive runs.
+    </div>
+
+    <section class="grid-2">
+      <!-- Left: Upload & History Controls -->
+      <div class="card">
+        <div class="card-head">
+          <h2>1. Upload M5 Data &amp; History Window</h2>
+          <button type="button" id="btn-sample" class="btn btn-secondary">Use sample data (200 series)</button>
+        </div>
+
+        <div id="dropzone" class="dropzone" tabindex="0">
+          <p class="dz-title">Drop <code>sales</code> CSV here, or click to select</p>
+          <p class="dz-sub">Accepts <code>.csv</code>, <code>.csv.gz</code>, or <code>.zip</code> (UTF-8 / BOM, <code>,</code> or <code>;</code> delimited)</p>
+          <input type="file" id="file-sales" accept=".csv,.gz,.zip" hidden />
+          <div id="sales-file-label" class="file-chip hidden"></div>
+        </div>
+
+        <div class="optional-files">
+          <div class="opt-file">
+            <label for="file-calendar">Calendar CSV <span class="muted">(optional — bundled M5 used if omitted)</span></label>
+            <input type="file" id="file-calendar" accept=".csv,.gz,.zip" />
+          </div>
+          <div class="opt-file">
+            <label for="file-prices">Sell Prices CSV <span class="muted">(optional — bundled M5 used if omitted)</span></label>
+            <input type="file" id="file-prices" accept=".csv,.gz,.zip" />
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="field">
+            <label for="history-days">History window</label>
+            <select id="history-days">
+              <option value="90">Last 3 months (90 days)</option>
+              <option value="180">Last 6 months (180 days)</option>
+              <option value="365">Last 1 year (365 days)</option>
+              <option value="730" selected>Last 2 years (730 days — default)</option>
+              <option value="null">All available data</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="end-day">Use data up to day <span class="muted">(optional cutoff)</span></label>
+            <input type="number" id="end-day" min="28" placeholder="Last column (d_T)" />
+          </div>
+        </div>
+
+        <div id="short-history-warn" class="banner banner-warn hidden">
+          Shorter history usually lowers accuracy; the models were tuned on 1–2 years (365–730 days).
+        </div>
+
+        <div id="window-summary" class="window-summary hidden"></div>
+
+        <!-- Live validation report -->
+        <div id="validation-box" class="validation-box hidden"></div>
+
+        <div class="actions-row">
+          <button type="button" id="btn-forecast" class="btn btn-primary" disabled>Forecast Next 28 Days</button>
+          <button type="button" id="btn-validate" class="btn btn-ghost">Re-validate</button>
+        </div>
+
+        <div id="progress-box" class="progress-box hidden">
+          <div class="progress-top">
+            <span id="progress-label">Queued...</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Data Format Guide & Templates -->
+      <div class="card">
+        <details id="format-guide" open>
+          <summary class="guide-summary">
+            <span>Data format guide &amp; downloadable templates</span>
+            <span class="muted">(click to toggle)</span>
+          </summary>
+          <div class="guide-body">
+            <p><strong>Recommended format: M5 wide format</strong> — one row per item &times; store, one column per day.</p>
+            <ul>
+              <li><strong>Required columns:</strong> <code>id, item_id, dept_id, cat_id, store_id, state_id, d_1, d_2, &hellip;, d_T</code> (daily units sold; whole numbers &ge; 0; no gaps in day numbering).</li>
+              <li><strong><code>id</code> pattern:</strong> <code>FOODS_1_001_CA_1_evaluation</code> (<code>item_id</code> + <code>_</code> + <code>store_id</code> + <code>_evaluation</code>). <code>store_id</code> looks like <code>CA_1</code>, <code>state_id</code> like <code>CA</code>.</li>
+              <li><strong><code>calendar.csv</code> (optional):</strong> M5 columns <code>date, wm_yr_wk, weekday, wday, month, year, d, event_name_1, event_type_1, event_name_2, event_type_2, snap_CA, snap_TX, snap_WI</code>, one row per day, and <strong>must extend 28 days beyond the last day of sales</strong>.</li>
+              <li><strong><code>sell_prices.csv</code> (optional):</strong> <code>store_id, item_id, wm_yr_wk, sell_price</code>, covering the 28 forecast days' weeks (otherwise the last known price is carried forward and flagged).</li>
+              <li><strong>Not accepted:</strong> dates as column headers, negative or text values in <code>d_*</code> columns, missing <code>d_</code> numbers, duplicate <code>id</code>s.</li>
+              <li><strong>History rule:</strong> Minimum history 28 days; 1–2 years recommended.</li>
+            </ul>
+            <div class="template-links">
+              <span class="muted">Download examples (M5 format):</span>
+              <a class="btn btn-small" href="/api/templates/sales.csv" download>sales.csv</a>
+              <a class="btn btn-small" href="/api/templates/calendar.csv" download>calendar.csv</a>
+              <a class="btn btn-small" href="/api/templates/prices.csv" download>sell_prices.csv</a>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Results View -->
+    <section id="results-section" class="card hidden">
+      <div class="card-head">
+        <h2>2. Forecast Revenue Explorer (28 Days)</h2>
+        <div class="download-actions">
+          <button type="button" id="btn-download-rev" class="btn btn-secondary btn-small">Download Grouped Revenue CSV</button>
+          <button type="button" id="btn-download-units" class="btn btn-ghost btn-small">Download Units CSV</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Total Forecast Revenue (28d)</div>
+          <div id="kpi-revenue" class="kpi-val">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total Forecast Units</div>
+          <div id="kpi-units" class="kpi-val">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Bottom Series</div>
+          <div id="kpi-series" class="kpi-val">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Forecast Period</div>
+          <div id="kpi-period" class="kpi-val kpi-val-sm">—</div>
+        </div>
+      </div>
+
+      <div class="builder">
+        <div class="builder-row">
+          <span class="builder-label">Presets:</span>
+          <div id="preset-buttons" class="chip-wrap"></div>
+        </div>
+
+        <div class="builder-row">
+          <span class="builder-label">Group by:</span>
+          <div id="groupby-chips" class="chip-wrap"></div>
+        </div>
+
+        <div class="builder-controls">
+          <div class="field">
+            <label for="time-grain">Time grain</label>
+            <select id="time-grain">
+              <option value="none" selected>Whole 28-day horizon</option>
+              <option value="day">Day (d, date)</option>
+              <option value="week">Week (wm_yr_wk)</option>
+              <option value="month">Month (year, month)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="top-n">Top rows</label>
+            <select id="top-n">
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+              <option value="500">500</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sort-by">Sort by</label>
+            <select id="sort-by">
+              <option value="revenue_mean" selected>Revenue (mean)</option>
+              <option value="units_mean">Units (mean)</option>
+              <option value="share_pct">Share %</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sort-dir">Order</label>
+            <select id="sort-dir">
+              <option value="desc" selected>Descending</option>
+              <option value="asc">Ascending</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="interval-note" class="banner banner-info"></div>
+
+      <div class="results-split">
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 id="chart-title">Revenue Breakdown</h3>
+            <span id="chart-meta" class="muted"></span>
+          </div>
+          <div id="chart-container" class="chart-container"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="revenue-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container" id="model-footer">Loading ensemble metadata...</div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
